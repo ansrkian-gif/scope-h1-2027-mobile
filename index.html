@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#1c1915" />
+  <meta name="theme-color" content="#123a73" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="PM Cycle" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -11,18 +11,18 @@
   <title>PM Cycle - H1 - 2027</title>
   <style>
     :root {
-      --paper: #f3efe6;
-      --ink: #1c1915;
-      --muted: #6b645b;
-      --card: #fffdf8;
-      --line: #e3dacb;
-      --in: #1f7a4d;
-      --in-soft: #e7f4ec;
-      --out: #a24b2d;
-      --out-soft: #f8ebe4;
-      --good: #1f7a4d;
-      --bad: #9f2d2d;
-      --off: #efe8dc;
+      --paper: #e7f0fb;
+      --ink: #10233f;
+      --muted: #4d6280;
+      --card: #ffffff;
+      --line: #d5e3f5;
+      --in: #14804a;
+      --in-soft: #e5f8ee;
+      --out: #d4531b;
+      --out-soft: #fff1e8;
+      --good: #14804a;
+      --bad: #c2410c;
+      --off: #dbe7f6;
     }
     * { box-sizing: border-box; }
     body {
@@ -32,10 +32,16 @@
       font: 16px/1.45 "Segoe UI", sans-serif;
     }
     .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
-    header { margin-bottom: 18px; }
-    .eyebrow { margin: 0; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
-    h1 { margin: 4px 0 0; font-size: 32px; letter-spacing: -0.03em; }
-    .asof { color: var(--muted); margin: 6px 0 0; }
+    header {
+      margin-bottom: 12px;
+      background: linear-gradient(115deg, #123a73 0%, #0e7490 58%, #15803d 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .eyebrow { margin: 0; color: #d7ecff; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
+    h1 { margin: 4px 0 0; font-size: 32px; letter-spacing: -0.03em; color: #fff; }
+    .asof { color: #e7f6ff; margin: 6px 0 0; }
     .hero {
       background: var(--ink);
       color: #f7f3ea;
@@ -56,6 +62,20 @@
       padding: 16px 18px;
     }
     .kpi b { display: block; font-size: 34px; letter-spacing: -0.03em; margin-top: 2px; }
+    .kpi.tone-plan { background: #123a73; color: #fff; border-color: #123a73; }
+    .kpi.tone-done { background: #14804a; color: #fff; border-color: #14804a; }
+    .kpi.tone-open { background: #e07a12; color: #fff; border-color: #e07a12; }
+    .kpi.tone-pct { background: #0e7490; color: #fff; border-color: #0e7490; }
+    .kpi.tone-plan .label, .kpi.tone-done .label, .kpi.tone-open .label, .kpi.tone-pct .label { color: rgba(255,255,255,.86); }
+    article.in { background: #e8f8ef; border-color: #86d4a8; }
+    article.in h2 { color: #0f7a45; }
+    article.out { background: #fff1e8; border-color: #f3b89a; }
+    article.out h2 { color: #c2410c; }
+    #rate .card { background: #e8f1ff; border-color: #9ec0f5; }
+    #rate h2 { color: #1d4ed8; }
+    #access { background: #f3ebff; border-color: #c9b3f5; }
+    #access h2 { color: #6d28d9; }
+    .owners div { background: #fff; border-radius: 8px; padding: 3px 6px; }
     .label { color: var(--muted); font-size: 13px; }
     .bar { height: 10px; background: var(--off); border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
     .bar i { display: block; height: 100%; border-radius: 99px; }
@@ -72,8 +92,8 @@
     .month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .month span, .dow { text-align: center; font-size: 12px; border-radius: 6px; padding: 6px 0; }
     .dow { color: var(--muted); font-size: 11px; }
-    .work { background: #e7f4ec; }
-    .friday, .holiday { background: #f6e4e1; color: var(--bad); }
+    .work { background: #d8f5e4; color: #0f7a45; }
+    .friday, .holiday { background: #ffe0d6; color: #c2410c; }
     .past { opacity: 0.45; }
     .today { outline: 2px solid var(--ink); }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
@@ -84,7 +104,7 @@
       border-radius: 999px;
       padding: 6px 12px;
     }
-    button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    button.on { background: #123a73; color: #fff; border-color: #123a73; }
     input { border-radius: 10px; min-width: 220px; }
     .note { color: var(--bad); }
     .foot { color: var(--muted); font-size: 14px; margin-top: 22px; }
@@ -99,10 +119,10 @@
     .owners { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; margin-top: 6px; font-size: 13px; }
     @media (max-width: 800px) {
       .wrap { padding: max(10px, env(safe-area-inset-top)) 10px 28px; }
-      header { margin-bottom: 4px; }
-      .eyebrow { font-size: 11px; }
-      h1 { font-size: 20px; margin: 0; }
-      .asof { font-size: 12px; margin: 2px 0 0; }
+      header { margin-bottom: 6px; padding: 10px 12px; }
+      .eyebrow { font-size: 11px; color: #d7ecff; }
+      h1 { font-size: 20px; margin: 0; color: #fff; }
+      .asof { font-size: 12px; margin: 2px 0 0; color: #e7f6ff; }
       .tabs { margin-top: 8px; }
       .tabs button { padding: 5px 10px; font-size: 14px; }
       .kpis { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
@@ -130,7 +150,7 @@
   </style>
 </head>
 <body>
-  <div id="gate" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:#1c1915;color:#f7f3ea">
+  <div id="gate" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:linear-gradient(160deg,#123a73,#0e7490 55%,#15803d);color:#fff">
     <div style="font-size:22px;font-weight:700">PM Cycle - H1 - 2027</div>
     <input id="gateKey" type="password" placeholder="Dashboard key" style="min-width:240px;padding:12px" />
     <button id="gateGo" type="button">Open</button>
@@ -240,12 +260,12 @@
       "<p>Days off: " + esc((DATA.holidays || []).map(function (h) { return h.name + " " + h.date; }).join(", ") || "none") + ". Friday is the week off.</p>";
 
     document.getElementById("kpis").innerHTML = [
-      ["Planned sites", n(DATA.total)],
-      ["Completed", n(DATA.completed)],
-      ["Still to close", n(DATA.toClose)],
-      ["Completed", pct(DATA.completedPct)]
+      ["Planned sites", n(DATA.total), "tone-plan"],
+      ["Completed", n(DATA.completed), "tone-done"],
+      ["Still to close", n(DATA.toClose), "tone-open"],
+      ["Completed", pct(DATA.completedPct), "tone-pct"]
     ].map(function (pair) {
-      return '<article class="card kpi"><span class="label">' + pair[0] + '</span><b>' + pair[1] + '</b></article>';
+      return '<article class="card kpi ' + pair[2] + '"><span class="label">' + pair[0] + '</span><b>' + pair[1] + '</b></article>';
     }).join("");
 
     function scopeCard(title, cls, bag) {
