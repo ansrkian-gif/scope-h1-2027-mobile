@@ -97,8 +97,28 @@
     .look-grid { display: grid; grid-template-columns: 160px 1fr; gap: 6px 12px; }
     .look-grid b { font-weight: 600; }
     @media (max-width: 800px) {
-      .kpis, .split, .rate, .cal { grid-template-columns: 1fr; }
-      h1 { font-size: 26px; }
+      .wrap { padding: max(10px, env(safe-area-inset-top)) 10px 28px; }
+      header { margin-bottom: 4px; }
+      .eyebrow { font-size: 11px; }
+      h1 { font-size: 20px; margin: 0; }
+      .asof { font-size: 12px; margin: 2px 0 0; }
+      .tabs { margin-top: 8px; }
+      .tabs button { padding: 5px 10px; font-size: 14px; }
+      .kpis { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+      .split { grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+      .rate, .cal { grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
+      .card { padding: 8px 8px; border-radius: 10px; }
+      .kpi b { font-size: 18px; margin-top: 0; }
+      .label { font-size: 11px; }
+      h2 { font-size: 13px; margin: 0 0 4px; }
+      .bar { height: 6px; margin: 4px 0; }
+      .nums { gap: 4px 8px; margin-top: 4px; }
+      .nums div b { font-size: 15px; }
+      #access { margin-top: 6px !important; }
+      #access table { font-size: 12px; margin-top: 4px !important; }
+      #access th, #access td { padding: 3px 4px; }
+      .notes { margin-top: 12px; }
+      .notes p { margin: 0 0 8px; font-size: 14px; line-height: 1.4; }
     }
     @media print {
       body { background: #fff; }
@@ -124,7 +144,6 @@
       <button type="button" id="tabLook">Site lookup</button>
     </nav>
     <div id="dashView">
-    <section class="hero"><p id="hero"></p></section>
     <section class="kpis" id="kpis"></section>
     <section class="split" id="split"></section>
     <section class="rate" id="rate"></section>
@@ -132,6 +151,7 @@
     <section class="cal" id="cal"></section>
     <section class="card" id="teams" style="margin-top:12px"></section>
     <section class="card pending" id="pendingCard" style="margin-top:12px"></section>
+    <section class="card notes" id="notes"></section>
     </div>
     <section class="card" id="lookView" style="margin-top:12px; display:none">
       <h2>Site lookup</h2>
@@ -208,9 +228,8 @@
       "As of " + DATA.asOf + " · completions through " + (DATA.through || "—") +
       " · " + DATA.workDays + " working days left";
 
-    const hero = document.getElementById("hero");
-    hero.innerHTML = "<p>" + esc(DATA.sentence) + "</p><p style='margin-top:10px'>" + esc(DATA.accessSentence || "") + "</p>";
-    hero.className = DATA.enough ? "ok" : "tight";
+    document.getElementById("notes").innerHTML =
+      "<h2>Close-out note</h2><p>" + esc(DATA.sentence) + "</p><p>" + esc(DATA.accessSentence || "") + "</p>";
 
     document.getElementById("kpis").innerHTML = [
       ["Planned sites", n(DATA.total)],
@@ -251,11 +270,8 @@
         '<div><span class="label">At 4 per team</span><b>' + n(DATA.capacity) + '/day</b></div>' +
         '<div><span class="label">Teams required at 4 a day</span><b>' + n(DATA.teamsRequired) + '</b></div>' +
       '</div>' +
-      '<p class="label" style="margin-top:10px">To finish by 31 January at 4 sites per team per day, <b>' +
-      DATA.teamsRequired + ' teams</b> are required. ' + DATA.teamCount + ' teams are on the job now. ' +
-      'Saturday to Thursday counts. Friday is the week off.</p></article>' +
-      '<article class="card"><h2>Days off</h2><p style="margin:0">' + (holidays || "No extra public holidays.") +
-      '</p><p class="label">Every Friday is already off, so it is not listed again. Add a date on the Holidays sheet if the team is given another day.</p></article>';
+      '<p class="label" style="margin-top:6px">' + DATA.teamsRequired + ' teams required at 4 a day. ' +
+      DATA.teamCount + ' teams now. Days off: ' + (holidays || "none") + '.</p></article>';
 
     const ownerRows = (DATA.accessOwners || []).map(function (o) {
       return "<tr><td>" + esc(o.name) + "</td><td>" + n(o.remaining) + "</td></tr>";
@@ -271,9 +287,8 @@
         '<div><span class="label">Per team per day</span><b>' + Number(DATA.accessPerTeam).toFixed(2) + '</b></div>' +
         '<div><span class="label">Teams required at 4 a day</span><b>' + n(DATA.accessTeamsRequired) + '</b></div>' +
       '</div>' +
-      '<p class="label" style="margin-top:10px">' + esc(DATA.accessSentence || "") +
-      " Remaining access sites: " + n(DATA.accessRemainIn) + " in scope, " + n(DATA.accessRemainOut) + " out of scope.</p>" +
-      (ownerRows ? '<table style="margin-top:10px"><thead><tr><th>Responsible</th><th>Remaining access sites</th></tr></thead><tbody>' + ownerRows + "</tbody></table>" : "");
+      '<p class="label" style="margin-top:4px">Remaining: ' + n(DATA.accessRemainIn) + " in scope, " + n(DATA.accessRemainOut) + " out of scope.</p>" +
+      (ownerRows ? '<table style="margin-top:4px"><thead><tr><th>Responsible</th><th>Remaining</th></tr></thead><tbody>' + ownerRows + "</tbody></table>" : "");
 
     function monthBlock(year, month) {
       const names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
