@@ -10,19 +10,141 @@
   <meta http-equiv="Cache-Control" content="no-cache" />
   <title>PM Cycle - H1 - 2027</title>
   <style>
-    :root {
+    :root, [data-theme="ocean"] {
       --paper: #e7f0fb;
       --ink: #10233f;
       --muted: #4d6280;
       --card: #ffffff;
       --line: #d5e3f5;
+      --header: linear-gradient(115deg, #123a73 0%, #0e7490 58%, #15803d 100%);
+      --plan: #123a73;
+      --done: #14804a;
+      --open: #e07a12;
+      --pct: #0e7490;
       --in: #14804a;
-      --in-soft: #e5f8ee;
+      --in-bg: #e8f8ef;
+      --in-line: #86d4a8;
+      --in-ink: #0f7a45;
       --out: #d4531b;
-      --out-soft: #fff1e8;
+      --out-bg: #fff1e8;
+      --out-line: #f3b89a;
+      --out-ink: #c2410c;
+      --rate-bg: #e8f1ff;
+      --rate-line: #9ec0f5;
+      --rate-ink: #1d4ed8;
+      --access-bg: #f3ebff;
+      --access-line: #c9b3f5;
+      --access-ink: #6d28d9;
+      --on: #123a73;
+      --chip: #ffffff;
       --good: #14804a;
       --bad: #c2410c;
       --off: #dbe7f6;
+    }
+    [data-theme="sunset"] {
+      --paper: #fff3ea;
+      --ink: #3b1d12;
+      --muted: #8a5340;
+      --card: #fffaf6;
+      --line: #f3d2c2;
+      --header: linear-gradient(115deg, #9a3412 0%, #ea580c 55%, #db2777 100%);
+      --plan: #9a3412;
+      --done: #c2410c;
+      --open: #db2777;
+      --pct: #b45309;
+      --in-bg: #fff7ed;
+      --in-line: #fdba74;
+      --in-ink: #c2410c;
+      --out-bg: #fce7f3;
+      --out-line: #f9a8d4;
+      --out-ink: #be185d;
+      --rate-bg: #ffedd5;
+      --rate-line: #fdba74;
+      --rate-ink: #c2410c;
+      --access-bg: #fce7f3;
+      --access-line: #f9a8d4;
+      --access-ink: #9d174d;
+      --on: #9a3412;
+      --off: #ffe4d4;
+    }
+    [data-theme="forest"] {
+      --paper: #e8f6ee;
+      --ink: #143024;
+      --muted: #3f6b56;
+      --card: #f7fffa;
+      --line: #b7e0c8;
+      --header: linear-gradient(115deg, #14532d 0%, #15803d 55%, #0f766e 100%);
+      --plan: #14532d;
+      --done: #15803d;
+      --open: #ca8a04;
+      --pct: #0f766e;
+      --in-bg: #dcfce7;
+      --in-line: #86efac;
+      --in-ink: #166534;
+      --out-bg: #fef9c3;
+      --out-line: #fde047;
+      --out-ink: #a16207;
+      --rate-bg: #d1fae5;
+      --rate-line: #6ee7b7;
+      --rate-ink: #047857;
+      --access-bg: #ccfbf1;
+      --access-line: #5eead4;
+      --access-ink: #0f766e;
+      --on: #14532d;
+      --off: #d1fae5;
+    }
+    [data-theme="night"] {
+      --paper: #0f172a;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --card: #1e293b;
+      --line: #334155;
+      --header: linear-gradient(115deg, #020617 0%, #1e3a8a 55%, #0f766e 100%);
+      --plan: #1d4ed8;
+      --done: #059669;
+      --open: #d97706;
+      --pct: #0891b2;
+      --in-bg: #064e3b;
+      --in-line: #34d399;
+      --in-ink: #a7f3d0;
+      --out-bg: #7c2d12;
+      --out-line: #fb923c;
+      --out-ink: #ffedd5;
+      --rate-bg: #1e3a8a;
+      --rate-line: #60a5fa;
+      --rate-ink: #dbeafe;
+      --access-bg: #4c1d95;
+      --access-line: #c4b5fd;
+      --access-ink: #ede9fe;
+      --on: #2563eb;
+      --chip: #0f172a;
+      --off: #334155;
+    }
+    [data-theme="royal"] {
+      --paper: #f6efff;
+      --ink: #2e1065;
+      --muted: #6b21a8;
+      --card: #fff;
+      --line: #e9d5ff;
+      --header: linear-gradient(115deg, #4c1d95 0%, #7e22ce 55%, #b45309 100%);
+      --plan: #4c1d95;
+      --done: #7e22ce;
+      --open: #b45309;
+      --pct: #be185d;
+      --in-bg: #f3e8ff;
+      --in-line: #d8b4fe;
+      --in-ink: #6b21a8;
+      --out-bg: #fef3c7;
+      --out-line: #fcd34d;
+      --out-ink: #92400e;
+      --rate-bg: #ede9fe;
+      --rate-line: #c4b5fd;
+      --rate-ink: #5b21b6;
+      --access-bg: #fce7f3;
+      --access-line: #f9a8d4;
+      --access-ink: #9d174d;
+      --on: #6d28d9;
+      --off: #ede9fe;
     }
     * { box-sizing: border-box; }
     body {
@@ -34,7 +156,7 @@
     .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
     header {
       margin-bottom: 12px;
-      background: linear-gradient(115deg, #123a73 0%, #0e7490 58%, #15803d 100%);
+      background: var(--header);
       color: #fff;
       border-radius: 16px;
       padding: 14px 16px;
@@ -62,20 +184,25 @@
       padding: 16px 18px;
     }
     .kpi b { display: block; font-size: 34px; letter-spacing: -0.03em; margin-top: 2px; }
-    .kpi.tone-plan { background: #123a73; color: #fff; border-color: #123a73; }
-    .kpi.tone-done { background: #14804a; color: #fff; border-color: #14804a; }
-    .kpi.tone-open { background: #e07a12; color: #fff; border-color: #e07a12; }
-    .kpi.tone-pct { background: #0e7490; color: #fff; border-color: #0e7490; }
+    .kpi.tone-plan { background: var(--plan); color: #fff; border-color: var(--plan); }
+    .kpi.tone-done { background: var(--done); color: #fff; border-color: var(--done); }
+    .kpi.tone-open { background: var(--open); color: #fff; border-color: var(--open); }
+    .kpi.tone-pct { background: var(--pct); color: #fff; border-color: var(--pct); }
     .kpi.tone-plan .label, .kpi.tone-done .label, .kpi.tone-open .label, .kpi.tone-pct .label { color: rgba(255,255,255,.86); }
-    article.in { background: #e8f8ef; border-color: #86d4a8; }
-    article.in h2 { color: #0f7a45; }
-    article.out { background: #fff1e8; border-color: #f3b89a; }
-    article.out h2 { color: #c2410c; }
-    #rate .card { background: #e8f1ff; border-color: #9ec0f5; }
-    #rate h2 { color: #1d4ed8; }
-    #access { background: #f3ebff; border-color: #c9b3f5; }
-    #access h2 { color: #6d28d9; }
-    .owners div { background: #fff; border-radius: 8px; padding: 3px 6px; }
+    article.in { background: var(--in-bg); border-color: var(--in-line); }
+    article.in h2 { color: var(--in-ink); }
+    article.out { background: var(--out-bg); border-color: var(--out-line); }
+    article.out h2 { color: var(--out-ink); }
+    #rate .card { background: var(--rate-bg); border-color: var(--rate-line); }
+    #rate h2 { color: var(--rate-ink); }
+    #access { background: var(--access-bg); border-color: var(--access-line); }
+    #access h2 { color: var(--access-ink); }
+    .owners div { background: var(--chip, #fff); color: var(--ink); border-radius: 8px; padding: 3px 6px; }
+    .tools { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 8px 0; }
+    .themes, .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .swatch { color: #fff; border: 0; padding: 4px 8px; font-size: 12px; }
+    .swatch.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+    .wa { background: #25d366; color: #fff; border-color: #128c7e; text-decoration: none; display: inline-block; }
     .label { color: var(--muted); font-size: 13px; }
     .bar { height: 10px; background: var(--off); border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
     .bar i { display: block; height: 100%; border-radius: 99px; }
@@ -100,11 +227,12 @@
     button, input {
       font: inherit;
       border: 1px solid var(--line);
-      background: #fff;
+      background: var(--card);
+      color: var(--ink);
       border-radius: 999px;
       padding: 6px 12px;
     }
-    button.on { background: #123a73; color: #fff; border-color: #123a73; }
+    button.on { background: var(--on); color: #fff; border-color: var(--on); }
     input { border-radius: 10px; min-width: 220px; }
     .note { color: var(--bad); }
     .foot { color: var(--muted); font-size: 14px; margin-top: 22px; }
@@ -123,7 +251,9 @@
       .eyebrow { font-size: 11px; color: #d7ecff; }
       h1 { font-size: 20px; margin: 0; color: #fff; }
       .asof { font-size: 12px; margin: 2px 0 0; color: #e7f6ff; }
-      .tabs { margin-top: 8px; }
+      .tools { margin: 6px 0; }
+      .swatch, #refreshBtn, .wa { font-size: 12px; padding: 4px 8px; }
+      .tabs { margin-top: 6px; }
       .tabs button { padding: 5px 10px; font-size: 14px; }
       .kpis { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
       .split { grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
@@ -162,6 +292,19 @@
       <h1>PM Cycle - H1 - 2027</h1>
       <p class="asof" id="asof"></p>
     </header>
+    <div class="tools">
+      <div class="themes" id="themes">
+        <button type="button" class="swatch" data-theme="ocean" style="background:#123a73">Ocean</button>
+        <button type="button" class="swatch" data-theme="sunset" style="background:#ea580c">Sunset</button>
+        <button type="button" class="swatch" data-theme="forest" style="background:#15803d">Forest</button>
+        <button type="button" class="swatch" data-theme="night" style="background:#1e3a8a">Night</button>
+        <button type="button" class="swatch" data-theme="royal" style="background:#7e22ce">Royal</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="refreshBtn">Refresh</button>
+        <a id="waBtn" class="wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
     <nav class="tabs">
       <button type="button" id="tabDash" class="on">Close-out</button>
       <button type="button" id="tabLook">Site lookup</button>
@@ -245,7 +388,7 @@
         lookupLine("Access responsible", exact.owner) +
         "</div></div>";
     }
-    document.getElementById("lookQ").addEventListener("input", drawLookup);
+    document.getElementById("lookQ").oninput = drawLookup;
 
     document.getElementById("asof").textContent =
       "As of " + DATA.asOf + " · completions through " + (DATA.through || "—") +
@@ -397,18 +540,49 @@
         return "<tr><td>" + esc(p.site) + "</td><td>" + esc(scope) + "</td><td>" + esc(p.type) + "</td><td>" + esc(p.address) + "</td><td>" + esc(p.owner || "") + "</td><td class='note'>" + esc(p.note) + "</td></tr>";
       }).join("");
     }
-    pendingCard.addEventListener("click", function (e) {
+    pendingCard.onclick = function (e) {
       const btn = e.target.closest("button");
       if (!btn) return;
       filter = btn.getAttribute("data-f");
       pendingCard.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === btn); });
       draw();
-    });
-    document.getElementById("q").addEventListener("input", draw);
+    };
+    document.getElementById("q").oninput = draw;
     draw();
 
-    let foot = "This phone dashboard is rebuilt in the cloud after each midnight TeleOWS report updates the database. The report covers the day that just finished, from 12:00 AM to the next 12:00 AM. Task Type PM, status closed and completed, search _OGK Active and Passive. Only NTE rows are kept. One site is one completion. Sites already completed are skipped.";
+    let foot = "This phone dashboard is rebuilt in the cloud after each midnight TeleOWS report updates the database. Refresh loads the latest saved report. Task Type PM, status closed and completed, search _OGK Active and Passive. Only NTE rows are kept. One site is one completion. Sites already completed are skipped.";
     document.getElementById("foot").textContent = foot;
+    const owners = (DATA.accessOwners || []).map(function (o) { return o.name + " " + n(o.remaining); }).join("\n");
+    const share = [
+      "PM Cycle - H1 - 2027",
+      "As of " + DATA.asOf + " · completions through " + (DATA.through || "—"),
+      "",
+      "Planned sites: " + n(DATA.total),
+      "Completed: " + n(DATA.completed) + " (" + pct(DATA.completedPct) + ")",
+      "Still to close: " + n(DATA.toClose),
+      "",
+      "In scope: " + n(DATA.inScope.total) + " sites, " + n(DATA.inScope.completed) + " completed, " + n(DATA.inScope.toClose) + " to close",
+      "Out of scope: " + n(DATA.outScope.total) + " sites, " + n(DATA.outScope.completed) + " completed, " + n(DATA.outScope.toClose) + " to close",
+      "",
+      "Run rate to 31 January",
+      "Working days: " + n(DATA.workDays),
+      "Sites per day: " + Number(DATA.perDay).toFixed(2),
+      "Per team per day: " + Number(DATA.perTeam).toFixed(2),
+      "At 4 per team: " + n(DATA.capacity) + "/day",
+      "Teams required at 4 a day: " + n(DATA.teamsRequired),
+      "",
+      "Access sites · close by 15 January",
+      "Access sites: " + n(DATA.accessTotal),
+      "Completed: " + n(DATA.accessDone),
+      "Remaining: " + n(DATA.accessRemain),
+      "Working days: " + n(DATA.accessWorkDays),
+      "Sites per day: " + Number(DATA.accessPerDay).toFixed(2),
+      "Per team per day: " + Number(DATA.accessPerTeam).toFixed(2),
+      "Teams required at 4 a day: " + n(DATA.accessTeamsRequired),
+      "Remaining: " + n(DATA.accessRemainIn) + " in scope, " + n(DATA.accessRemainOut) + " out of scope",
+      owners
+    ].join("\n");
+    document.getElementById("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(share);
     }
 
     function b64ToBytes(text) {
@@ -438,7 +612,7 @@
       return hash.get("k") || localStorage.getItem("scope-dash-key") || "";
     }
     async function openDashboard(password) {
-      const packed = await fetch("payload.enc", { cache: "no-store" }).then(function (r) {
+      const packed = await fetch("payload.enc?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("Dashboard data is not ready yet.");
         return r.text();
       });
@@ -448,6 +622,29 @@
       document.querySelector(".wrap").style.display = "block";
       renderDashboard(data);
     }
+    function applyTheme(name) {
+      const theme = name || "ocean";
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("scope-theme", theme);
+      document.querySelectorAll(".swatch").forEach(function (btn) {
+        btn.classList.toggle("on", btn.getAttribute("data-theme") === theme);
+      });
+    }
+    applyTheme(localStorage.getItem("scope-theme") || "ocean");
+    document.getElementById("themes").addEventListener("click", function (e) {
+      const btn = e.target.closest(".swatch");
+      if (!btn) return;
+      applyTheme(btn.getAttribute("data-theme"));
+    });
+    document.getElementById("refreshBtn").addEventListener("click", function () {
+      const btn = document.getElementById("refreshBtn");
+      btn.textContent = "Refreshing";
+      openDashboard(readKey()).then(function () {
+        btn.textContent = "Refresh";
+      }).catch(function () {
+        btn.textContent = "Retry";
+      });
+    });
     document.getElementById("gateGo").addEventListener("click", function () {
       const password = document.getElementById("gateKey").value.trim();
       openDashboard(password).catch(function () {
