@@ -759,6 +759,8 @@
         });
         const dash = clone.querySelector("#dashView");
         if (dash) dash.style.display = "block";
+        const header = clone.querySelector("header");
+        if (header) header.innerHTML = "<h1>PM Cycle - H1 - 2027</h1>";
         const width = shareWidth();
         clone.style.display = "block";
         clone.style.position = "fixed";
