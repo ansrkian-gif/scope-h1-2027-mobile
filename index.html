@@ -291,6 +291,7 @@
       <p class="eyebrow">NTE only · close by 31 January 2027</p>
       <h1>PM Cycle - H1 - 2027</h1>
       <p class="asof" id="asof"></p>
+      <p class="asof" id="ran"></p>
     </header>
     <div class="tools">
       <div class="themes" id="themes">
@@ -393,6 +394,8 @@
     document.getElementById("asof").textContent =
       "As of " + DATA.asOf + " · completions through " + (DATA.through || "—") +
       " · " + DATA.workDays + " working days left";
+    document.getElementById("ran").textContent =
+      "Last report run: " + (DATA.reportRun || "not recorded yet");
 
     const dismantledNote = (DATA.dismantled || []).map(function (d) {
       return d.site + " is dismantled and left out of the close target.";
