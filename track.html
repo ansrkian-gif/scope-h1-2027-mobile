@@ -107,9 +107,6 @@
     <section class="card" id="rate"></section>
     <section class="card" id="access"></section>
     <section class="cal" id="cal"></section>
-    <section class="card" id="teams" style="margin-top:8px"></section>
-    <section class="card notes" id="notes"></section>
-    <p class="foot" id="foot"></p>
   </div>
   <script>
     function n(x) { return Number(x).toLocaleString("en-GB"); }
@@ -216,15 +213,6 @@
         const parts = key.split("-");
         return monthBlock(Number(parts[0]), Number(parts[1]) - 1);
       }).join("");
-      let teamHtml = "<h2>NTE teams</h2><table><thead><tr><th>Team</th><th>Completed</th><th>In the latest order list</th></tr></thead><tbody>";
-      (DATA.teams || []).forEach(function (t) {
-        teamHtml += "<tr><td>" + esc(t.name) + "</td><td>" + n(t.completed) + "</td><td>" + n(t.recent) + "</td></tr>";
-      });
-      document.getElementById("teams").innerHTML = teamHtml + "</tbody></table>";
-      document.getElementById("notes").innerHTML =
-        "<h2>Close-out note</h2><p>" + esc(DATA.sentence) + "</p><p>" + esc(DATA.accessSentence || "") + "</p>";
-      document.getElementById("foot").textContent =
-        "This page shows the close-out saved from the main report. Refresh loads that saved report. It does not start a new export.";
     }
     async function openReport(password) {
       const packed = await fetch("track.enc?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
