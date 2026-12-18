@@ -96,6 +96,7 @@
     .look-hit h3 { margin: 0 0 8px; font-size: 22px; }
     .look-grid { display: grid; grid-template-columns: 160px 1fr; gap: 6px 12px; }
     .look-grid b { font-weight: 600; }
+    .owners { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; margin-top: 6px; font-size: 13px; }
     @media (max-width: 800px) {
       .wrap { padding: max(10px, env(safe-area-inset-top)) 10px 28px; }
       header { margin-bottom: 4px; }
@@ -119,7 +120,8 @@
       #access th, #access td { padding: 3px 4px; }
       .notes { margin-top: 12px; }
       .notes p { margin: 0 0 8px; font-size: 14px; line-height: 1.4; }
-      .split .perday, .split .dismantled, .rate .label-note { display: none; }
+      .split .perday, .split .dismantled, .split .bar, .split .scope-pct, .rate .label-note { display: none; }
+      .owners { grid-template-columns: 1fr 1fr; font-size: 11px; }
     }
     @media print {
       body { background: #fff; }
@@ -254,7 +256,7 @@
       }
       return '<article class="card ' + cls + '"><h2>' + title + '</h2>' +
         '<div class="bar"><i style="width:' + bag.completedPct + '%"></i></div>' +
-        '<div class="label">' + pct(bag.completedPct) + ' completed · ' + pct(bag.pendingPct) + ' still open</div>' +
+        '<div class="label scope-pct">' + pct(bag.completedPct) + ' completed · ' + pct(bag.pendingPct) + ' still open</div>' +
         '<div class="nums">' +
           '<div><span class="label">Sites</span><b>' + n(bag.total) + '</b></div>' +
           '<div><span class="label">Completed</span><b>' + n(bag.completed) + '</b></div>' +
@@ -280,7 +282,7 @@
       DATA.teamCount + ' teams now. Days off: ' + (holidays || "none") + '.</p></article>';
 
     const ownerRows = (DATA.accessOwners || []).map(function (o) {
-      return "<tr><td>" + esc(o.name) + "</td><td>" + n(o.remaining) + "</td></tr>";
+      return "<div><span>" + esc(o.name) + "</span> <b>" + n(o.remaining) + "</b></div>";
     }).join("");
     document.getElementById("access").innerHTML =
       "<h2>Access sites · close by 15 January</h2>" +
@@ -294,7 +296,7 @@
         '<div><span class="label">Teams required at 4 a day</span><b>' + n(DATA.accessTeamsRequired) + '</b></div>' +
       '</div>' +
       '<p class="label" style="margin-top:4px">Remaining: ' + n(DATA.accessRemainIn) + " in scope, " + n(DATA.accessRemainOut) + " out of scope.</p>" +
-      (ownerRows ? '<table style="margin-top:4px"><thead><tr><th>Responsible</th><th>Remaining</th></tr></thead><tbody>' + ownerRows + "</tbody></table>" : "");
+      (ownerRows ? '<div class="owners" style="margin-top:4px">' + ownerRows + "</div>" : "");
 
     function monthBlock(year, month) {
       const names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
