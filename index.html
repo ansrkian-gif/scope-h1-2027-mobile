@@ -119,6 +119,7 @@
       #access th, #access td { padding: 3px 4px; }
       .notes { margin-top: 12px; }
       .notes p { margin: 0 0 8px; font-size: 14px; line-height: 1.4; }
+      .split .perday, .split .dismantled, .rate .label-note { display: none; }
     }
     @media print {
       body { background: #fff; }
@@ -228,8 +229,13 @@
       "As of " + DATA.asOf + " · completions through " + (DATA.through || "—") +
       " · " + DATA.workDays + " working days left";
 
+    const dismantledNote = (DATA.dismantled || []).map(function (d) {
+      return d.site + " is dismantled and left out of the close target.";
+    }).join(" ");
     document.getElementById("notes").innerHTML =
-      "<h2>Close-out note</h2><p>" + esc(DATA.sentence) + "</p><p>" + esc(DATA.accessSentence || "") + "</p>";
+      "<h2>Close-out note</h2><p>" + esc(DATA.sentence) + "</p><p>" + esc(DATA.accessSentence || "") + "</p>" +
+      (dismantledNote ? "<p>" + esc(dismantledNote) + "</p>" : "") +
+      "<p>Days off: " + esc((DATA.holidays || []).map(function (h) { return h.name + " " + h.date; }).join(", ") || "none") + ". Friday is the week off.</p>";
 
     document.getElementById("kpis").innerHTML = [
       ["Planned sites", n(DATA.total)],
@@ -253,8 +259,8 @@
           '<div><span class="label">Sites</span><b>' + n(bag.total) + '</b></div>' +
           '<div><span class="label">Completed</span><b>' + n(bag.completed) + '</b></div>' +
           '<div><span class="label">To close</span><b>' + n(bag.toClose) + '</b></div>' +
-          '<div><span class="label">Per day</span><b>' + Number(bag.perDay).toFixed(2) + '</b></div>' +
-        '</div>' + extra + '</article>';
+          '<div class="perday"><span class="label">Per day</span><b>' + Number(bag.perDay).toFixed(2) + '</b></div>' +
+        '</div>' + (extra ? '<div class="label dismantled">' + extra.replace(/<[^>]+>/g, "") + '</div>' : "") + '</article>';
     }
     document.getElementById("split").innerHTML =
       scopeCard("In scope", "in", DATA.inScope) +
@@ -270,7 +276,7 @@
         '<div><span class="label">At 4 per team</span><b>' + n(DATA.capacity) + '/day</b></div>' +
         '<div><span class="label">Teams required at 4 a day</span><b>' + n(DATA.teamsRequired) + '</b></div>' +
       '</div>' +
-      '<p class="label" style="margin-top:6px">' + DATA.teamsRequired + ' teams required at 4 a day. ' +
+      '<p class="label label-note" style="margin-top:6px">' + DATA.teamsRequired + ' teams required at 4 a day. ' +
       DATA.teamCount + ' teams now. Days off: ' + (holidays || "none") + '.</p></article>';
 
     const ownerRows = (DATA.accessOwners || []).map(function (o) {
