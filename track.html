@@ -91,7 +91,9 @@
 <body>
   <div id="gate" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:linear-gradient(160deg,#123a73,#0e7490 55%,#15803d);color:#fff">
     <div style="font-size:22px;font-weight:700">PM Cycle - H1 - 2027</div>
-    <div>Loading the saved report…</div>
+    <input id="gateKey" type="password" placeholder="Password" autocomplete="current-password" style="min-width:240px;padding:12px;color:#10233f" />
+    <button id="gateGo" type="button">Open</button>
+    <div id="gateMsg"></div>
   </div>
   <div class="wrap" style="display:none">
     <header>
@@ -139,9 +141,9 @@
       const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, data);
       return JSON.parse(new TextDecoder().decode(plain));
     }
+    let sessionPassword = "";
     function readKey() {
-      const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
-      return hash.get("k") || localStorage.getItem("scope-track-key") || "";
+      return sessionPassword;
     }
     function render(DATA) {
       document.getElementById("asof").textContent =
@@ -232,7 +234,7 @@
       const data = await decryptPayload(password, packed);
       delete data.sites;
       delete data.pending;
-      localStorage.setItem("scope-track-key", password);
+      sessionPassword = password;
       document.getElementById("gate").style.display = "none";
       document.querySelector(".wrap").style.display = "block";
       render(data);
@@ -246,14 +248,18 @@
         btn.textContent = "Retry";
       });
     });
-    const key = readKey();
-    if (key) {
-      openReport(key).catch(function () {
-        document.getElementById("gate").textContent = "The saved report could not be opened.";
+    document.getElementById("gateGo").addEventListener("click", function () {
+      openReport(document.getElementById("gateKey").value).catch(function () {
+        document.getElementById("gateMsg").textContent = "That password did not open the dashboard.";
       });
-    } else {
-      document.getElementById("gate").textContent = "This progress link is incomplete.";
-    }
+    });
+    document.getElementById("gateKey").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") document.getElementById("gateGo").click();
+    });
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    localStorage.removeItem("scope-dash-key");
+    localStorage.removeItem("scope-track-key");
+    localStorage.removeItem("scope-access-key");
   </script>
 </body>
 </html>

@@ -282,7 +282,7 @@
 <body>
   <div id="gate" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:linear-gradient(160deg,#123a73,#0e7490 55%,#15803d);color:#fff">
     <div style="font-size:22px;font-weight:700">PM Cycle - H1 - 2027</div>
-    <input id="gateKey" type="password" placeholder="Dashboard key" style="min-width:240px;padding:12px" />
+    <input id="gateKey" type="password" placeholder="Password" autocomplete="current-password" style="min-width:240px;padding:12px" />
     <button id="gateGo" type="button">Open</button>
     <div id="gateMsg"></div>
   </div>
@@ -303,9 +303,19 @@
       </div>
       <div class="actions">
         <button type="button" id="refreshBtn">Refresh</button>
+        <button type="button" id="passBtn">Password</button>
         <a id="waBtn" class="wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>
+    <section class="card" id="passBox" style="display:none;margin-top:8px">
+      <h2>Change password</h2>
+      <p class="label">This changes the password for this dashboard and both shared links. The old password will stop working.</p>
+      <input id="passNow" type="password" placeholder="Current password" autocomplete="current-password" style="display:block;margin:8px 0;min-width:240px" />
+      <input id="passNew" type="password" placeholder="New password" autocomplete="new-password" style="display:block;margin:8px 0;min-width:240px" />
+      <input id="passAgain" type="password" placeholder="Confirm new password" autocomplete="new-password" style="display:block;margin:8px 0;min-width:240px" />
+      <button type="button" id="passSave">Save password</button>
+      <p id="passMsg" class="label"></p>
+    </section>
     <nav class="tabs">
       <button type="button" id="tabDash" class="on">Close-out</button>
       <button type="button" id="tabLook">Site lookup</button>
@@ -610,9 +620,30 @@
       const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, data);
       return JSON.parse(new TextDecoder().decode(plain));
     }
+    let sessionPassword = "";
+    const DISPATCH_TOKEN = "__DISPATCH_TOKEN__";
     function readKey() {
-      const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
-      return hash.get("k") || localStorage.getItem("scope-dash-key") || "";
+      return sessionPassword;
+    }
+    async function encryptJson(password, obj) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const baseKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: salt, iterations: 200000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt"]
+      );
+      const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+      const blob = new Uint8Array(salt.length + iv.length + cipher.length);
+      blob.set(salt, 0);
+      blob.set(iv, salt.length);
+      blob.set(cipher, salt.length + iv.length);
+      let text = "";
+      for (let i = 0; i < blob.length; i++) text += String.fromCharCode(blob[i]);
+      return btoa(text);
     }
     async function openDashboard(password) {
       const packed = await fetch("payload.enc?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
@@ -620,7 +651,7 @@
         return r.text();
       });
       const data = await decryptPayload(password, packed);
-      localStorage.setItem("scope-dash-key", password);
+      sessionPassword = password;
       document.getElementById("gate").style.display = "none";
       document.querySelector(".wrap").style.display = "block";
       renderDashboard(data);
@@ -649,18 +680,73 @@
       });
     });
     document.getElementById("gateGo").addEventListener("click", function () {
-      const password = document.getElementById("gateKey").value.trim();
+      const password = document.getElementById("gateKey").value;
       openDashboard(password).catch(function () {
-        document.getElementById("gateMsg").textContent = "That key did not open the dashboard.";
+        document.getElementById("gateMsg").textContent = "That password did not open the dashboard.";
       });
     });
-    const existing = readKey();
-    if (existing) {
-      document.getElementById("gateKey").value = existing;
-      openDashboard(existing).catch(function () {
-        document.getElementById("gate").style.display = "flex";
-      });
-    }
+    document.getElementById("gateKey").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") document.getElementById("gateGo").click();
+    });
+    document.getElementById("passBtn").addEventListener("click", function () {
+      const box = document.getElementById("passBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    });
+    document.getElementById("passSave").addEventListener("click", async function () {
+      const msg = document.getElementById("passMsg");
+      const current = document.getElementById("passNow").value;
+      const next = document.getElementById("passNew").value;
+      const again = document.getElementById("passAgain").value;
+      msg.textContent = "";
+      if (!current || !next) {
+        msg.textContent = "Enter the current password and the new password.";
+        return;
+      }
+      if (next !== again) {
+        msg.textContent = "The new passwords do not match.";
+        return;
+      }
+      if (next.length < 4) {
+        msg.textContent = "Use at least 4 characters.";
+        return;
+      }
+      const save = document.getElementById("passSave");
+      save.disabled = true;
+      save.textContent = "Saving";
+      try {
+        const packed = await fetch("payload.enc?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); });
+        await decryptPayload(current, packed);
+        if (!DISPATCH_TOKEN || DISPATCH_TOKEN.indexOf("DISPATCH_TOKEN") !== -1) {
+          throw new Error("Password change is not ready on this page yet.");
+        }
+        const sealed = await encryptJson(current, { next: next });
+        const response = await fetch("https://api.github.com/repos/ansrkian-gif/pm-h1-2027/dispatches", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + DISPATCH_TOKEN,
+            Accept: "application/vnd.github+json"
+          },
+          body: JSON.stringify({ event_type: "change-dashboard-password", client_payload: { sealed: sealed } })
+        });
+        if (!response.ok) throw new Error("The password could not be changed.");
+        msg.textContent = "Password change started. It takes about a minute, then the old password will stop working on every link.";
+        sessionPassword = next;
+        document.getElementById("passNow").value = "";
+        document.getElementById("passNew").value = "";
+        document.getElementById("passAgain").value = "";
+      } catch (err) {
+        msg.textContent = err && err.message && err.message.indexOf("not ready") !== -1
+          ? err.message
+          : "That password did not open the dashboard, or the change could not be saved.";
+      } finally {
+        save.disabled = false;
+        save.textContent = "Save password";
+      }
+    });
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    localStorage.removeItem("scope-dash-key");
+    localStorage.removeItem("scope-track-key");
+    localStorage.removeItem("scope-access-key");
   </script>
 </body>
 </html>
