@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1c1915" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="PM Cycle" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta http-equiv="Cache-Control" content="no-cache" />
+  <title>PM Cycle - H1 - 2027</title>
+  <style>
+    :root {
+      --paper: #f3efe6;
+      --ink: #1c1915;
+      --muted: #6b645b;
+      --card: #fffdf8;
+      --line: #e3dacb;
+      --in: #1f7a4d;
+      --in-soft: #e7f4ec;
+      --out: #a24b2d;
+      --out-soft: #f8ebe4;
+      --good: #1f7a4d;
+      --bad: #9f2d2d;
+      --off: #efe8dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.45 "Segoe UI", sans-serif;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
+    header { margin-bottom: 18px; }
+    .eyebrow { margin: 0; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
+    h1 { margin: 4px 0 0; font-size: 32px; letter-spacing: -0.03em; }
+    .asof { color: var(--muted); margin: 6px 0 0; }
+    .hero {
+      background: var(--ink);
+      color: #f7f3ea;
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin: 18px 0;
+    }
+    .hero p { margin: 0; font-size: 20px; line-height: 1.45; }
+    .hero .ok { color: #b7e4c7; }
+    .hero .tight { color: #f3c7b4; }
+    .kpis, .split, .rate { display: grid; gap: 12px; }
+    .kpis { grid-template-columns: repeat(4, 1fr); }
+    .split { grid-template-columns: 1fr 1fr; margin-top: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .kpi b { display: block; font-size: 34px; letter-spacing: -0.03em; margin-top: 2px; }
+    .label { color: var(--muted); font-size: 13px; }
+    .bar { height: 10px; background: var(--off); border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
+    .bar i { display: block; height: 100%; border-radius: 99px; }
+    .in i { background: var(--in); }
+    .out i { background: var(--out); }
+    h2 { margin: 0 0 8px; font-size: 18px; }
+    .nums { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
+    .nums div b { display: block; font-size: 22px; }
+    .rate { grid-template-columns: 1.3fr 0.7fr; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .cal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .month span, .dow { text-align: center; font-size: 12px; border-radius: 6px; padding: 6px 0; }
+    .dow { color: var(--muted); font-size: 11px; }
+    .work { background: #e7f4ec; }
+    .friday, .holiday { background: #f6e4e1; color: var(--bad); }
+    .past { opacity: 0.45; }
+    .today { outline: 2px solid var(--ink); }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    button, input {
+      font: inherit;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+    }
+    button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    input { border-radius: 10px; min-width: 220px; }
+    .note { color: var(--bad); }
+    .foot { color: var(--muted); font-size: 14px; margin-top: 22px; }
+    .foot code { font-family: Consolas, monospace; font-size: 13px; }
+    .tabs { display: flex; gap: 8px; margin: 16px 0 0; }
+    .tabs button { border-radius: 999px; }
+    #lookQ { min-width: 280px; margin-top: 8px; }
+    .look-hit { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .look-hit h3 { margin: 0 0 8px; font-size: 22px; }
+    .look-grid { display: grid; grid-template-columns: 160px 1fr; gap: 6px 12px; }
+    .look-grid b { font-weight: 600; }
+    @media (max-width: 800px) {
+      .kpis, .split, .rate, .cal { grid-template-columns: 1fr; }
+      h1 { font-size: 26px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .pending, .foot { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="gate" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:#1c1915;color:#f7f3ea">
+    <div style="font-size:22px;font-weight:700">PM Cycle - H1 - 2027</div>
+    <input id="gateKey" type="password" placeholder="Dashboard key" style="min-width:240px;padding:12px" />
+    <button id="gateGo" type="button">Open</button>
+    <div id="gateMsg"></div>
+  </div>
+  <div class="wrap" style="display:none">
+    <header>
+      <p class="eyebrow">NTE only · close by 31 January 2027</p>
+      <h1>PM Cycle - H1 - 2027</h1>
+      <p class="asof" id="asof"></p>
+    </header>
+    <nav class="tabs">
+      <button type="button" id="tabDash" class="on">Close-out</button>
+      <button type="button" id="tabLook">Site lookup</button>
+    </nav>
+    <div id="dashView">
+    <section class="hero"><p id="hero"></p></section>
+    <section class="kpis" id="kpis"></section>
+    <section class="split" id="split"></section>
+    <section class="rate" id="rate"></section>
+    <section class="card" id="access" style="margin-top:12px"></section>
+    <section class="cal" id="cal"></section>
+    <section class="card" id="teams" style="margin-top:12px"></section>
+    <section class="card pending" id="pendingCard" style="margin-top:12px"></section>
+    </div>
+    <section class="card" id="lookView" style="margin-top:12px; display:none">
+      <h2>Site lookup</h2>
+      <p class="label">Type a site ID. The result shows the address, the date the PM was done, and the engineer.</p>
+      <input id="lookQ" placeholder="Site ID" autocomplete="off" />
+      <div id="lookResult"></div>
+    </section>
+    <p class="foot" id="foot"></p>
+  </div>
+  <script>
+    let DATA = null;
+    function renderDashboard(DATA) {
+
+    function n(x) { return Number(x).toLocaleString("en-GB"); }
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+      });
+    }
+    function pct(x) { return Number(x).toFixed(1) + "%"; }
+
+    const siteIndex = {};
+    (DATA.sites || []).forEach(function (s) { siteIndex[String(s.site)] = s; });
+    function siteKey(value) {
+      const text = String(value == null ? "" : value).trim();
+      if (/^\d+$/.test(text)) return String(parseInt(text, 10));
+      return text;
+    }
+    function showTab(name) {
+      const lookup = name === "look";
+      document.getElementById("dashView").style.display = lookup ? "none" : "block";
+      document.getElementById("lookView").style.display = lookup ? "block" : "none";
+      document.getElementById("tabDash").classList.toggle("on", !lookup);
+      document.getElementById("tabLook").classList.toggle("on", lookup);
+      if (lookup) document.getElementById("lookQ").focus();
+    }
+    document.getElementById("tabDash").addEventListener("click", function () { showTab("dash"); });
+    document.getElementById("tabLook").addEventListener("click", function () { showTab("look"); });
+    function lookupLine(label, value) {
+      return '<div class="label">' + esc(label) + '</div><div><b>' + esc(value || "—") + '</b></div>';
+    }
+    function drawLookup() {
+      const raw = (document.getElementById("lookQ").value || "").trim();
+      const box = document.getElementById("lookResult");
+      if (!raw) { box.innerHTML = ""; return; }
+      const key = siteKey(raw);
+      const exact = siteIndex[key];
+      if (!exact) {
+        const starts = (DATA.sites || []).filter(function (s) { return String(s.site).indexOf(key) === 0; }).slice(0, 8);
+        if (!starts.length) {
+          box.innerHTML = '<p class="note">Site ' + esc(raw) + ' is not on the plan.</p>';
+          return;
+        }
+        box.innerHTML = '<p class="label">No exact site ' + esc(key) + '. Close matches:</p><p>' +
+          starts.map(function (s) { return esc(s.site); }).join(", ") + "</p>";
+        return;
+      }
+      const done = exact.date || exact.status === "Completed" || exact.status === "Approved";
+      box.innerHTML =
+        '<div class="look-hit"><h3>Site ' + esc(exact.site) + '</h3><div class="look-grid">' +
+        lookupLine("Address", exact.address) +
+        lookupLine("PM date", done ? (exact.date || "Completed, date not recorded") : "Not completed") +
+        lookupLine("Engineer", exact.engineer) +
+        lookupLine("Engineer login", exact.login) +
+        lookupLine("PM number", exact.pm) +
+        lookupLine("Status", exact.status) +
+        lookupLine("Scope", exact.scope) +
+        lookupLine("Access responsible", exact.owner) +
+        "</div></div>";
+    }
+    document.getElementById("lookQ").addEventListener("input", drawLookup);
+
+    document.getElementById("asof").textContent =
+      "As of " + DATA.asOf + " · completions through " + (DATA.through || "—") +
+      " · " + DATA.workDays + " working days left";
+
+    const hero = document.getElementById("hero");
+    hero.innerHTML = "<p>" + esc(DATA.sentence) + "</p><p style='margin-top:10px'>" + esc(DATA.accessSentence || "") + "</p>";
+    hero.className = DATA.enough ? "ok" : "tight";
+
+    document.getElementById("kpis").innerHTML = [
+      ["Planned sites", n(DATA.total)],
+      ["Completed", n(DATA.completed)],
+      ["Still to close", n(DATA.toClose)],
+      ["Completed", pct(DATA.completedPct)]
+    ].map(function (pair) {
+      return '<article class="card kpi"><span class="label">' + pair[0] + '</span><b>' + pair[1] + '</b></article>';
+    }).join("");
+
+    function scopeCard(title, cls, bag) {
+      const dismantled = bag.balance - bag.toClose;
+      let extra = "";
+      if (dismantled > 0) {
+        extra = '<div class="label">' + n(dismantled) + ' dismantled, left out of the close target</div>';
+      }
+      return '<article class="card ' + cls + '"><h2>' + title + '</h2>' +
+        '<div class="bar"><i style="width:' + bag.completedPct + '%"></i></div>' +
+        '<div class="label">' + pct(bag.completedPct) + ' completed · ' + pct(bag.pendingPct) + ' still open</div>' +
+        '<div class="nums">' +
+          '<div><span class="label">Sites</span><b>' + n(bag.total) + '</b></div>' +
+          '<div><span class="label">Completed</span><b>' + n(bag.completed) + '</b></div>' +
+          '<div><span class="label">To close</span><b>' + n(bag.toClose) + '</b></div>' +
+          '<div><span class="label">Per day</span><b>' + Number(bag.perDay).toFixed(2) + '</b></div>' +
+        '</div>' + extra + '</article>';
+    }
+    document.getElementById("split").innerHTML =
+      scopeCard("In scope", "in", DATA.inScope) +
+      scopeCard("Out of scope", "out", DATA.outScope);
+
+    const holidays = (DATA.holidays || []).map(function (h) { return h.name + " · " + h.date; }).join("<br>");
+    document.getElementById("rate").innerHTML =
+      '<article class="card"><h2>Run rate to 31 January</h2>' +
+      '<div class="nums">' +
+        '<div><span class="label">Working days</span><b>' + n(DATA.workDays) + '</b></div>' +
+        '<div><span class="label">Sites per day</span><b>' + Number(DATA.perDay).toFixed(2) + '</b></div>' +
+        '<div><span class="label">Per team per day</span><b>' + Number(DATA.perTeam).toFixed(2) + '</b></div>' +
+        '<div><span class="label">At 4 per team</span><b>' + n(DATA.capacity) + '/day</b></div>' +
+        '<div><span class="label">Teams required at 4 a day</span><b>' + n(DATA.teamsRequired) + '</b></div>' +
+      '</div>' +
+      '<p class="label" style="margin-top:10px">To finish by 31 January at 4 sites per team per day, <b>' +
+      DATA.teamsRequired + ' teams</b> are required. ' + DATA.teamCount + ' teams are on the job now. ' +
+      'Saturday to Thursday counts. Friday is the week off.</p></article>' +
+      '<article class="card"><h2>Days off</h2><p style="margin:0">' + (holidays || "No extra public holidays.") +
+      '</p><p class="label">Every Friday is already off, so it is not listed again. Add a date on the Holidays sheet if the team is given another day.</p></article>';
+
+    const ownerRows = (DATA.accessOwners || []).map(function (o) {
+      return "<tr><td>" + esc(o.name) + "</td><td>" + n(o.remaining) + "</td></tr>";
+    }).join("");
+    document.getElementById("access").innerHTML =
+      "<h2>Access sites · close by 15 January</h2>" +
+      '<div class="nums">' +
+        '<div><span class="label">Access sites</span><b>' + n(DATA.accessTotal) + '</b></div>' +
+        '<div><span class="label">Completed</span><b>' + n(DATA.accessDone) + '</b></div>' +
+        '<div><span class="label">Remaining</span><b>' + n(DATA.accessRemain) + '</b></div>' +
+        '<div><span class="label">Working days</span><b>' + n(DATA.accessWorkDays) + '</b></div>' +
+        '<div><span class="label">Sites per day</span><b>' + Number(DATA.accessPerDay).toFixed(2) + '</b></div>' +
+        '<div><span class="label">Per team per day</span><b>' + Number(DATA.accessPerTeam).toFixed(2) + '</b></div>' +
+        '<div><span class="label">Teams required at 4 a day</span><b>' + n(DATA.accessTeamsRequired) + '</b></div>' +
+      '</div>' +
+      '<p class="label" style="margin-top:10px">' + esc(DATA.accessSentence || "") +
+      " Remaining access sites: " + n(DATA.accessRemainIn) + " in scope, " + n(DATA.accessRemainOut) + " out of scope.</p>" +
+      (ownerRows ? '<table style="margin-top:10px"><thead><tr><th>Responsible</th><th>Remaining access sites</th></tr></thead><tbody>' + ownerRows + "</tbody></table>" : "");
+
+    function monthBlock(year, month) {
+      const names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const first = new Date(year, month, 1);
+      const startDow = first.getDay();
+      const daysIn = new Date(year, month + 1, 0).getDate();
+      let html = '<article class="card"><h2>' + names[month] + ' ' + year + '</h2><div class="month">';
+      ["Su","Mo","Tu","We","Th","Fr","Sa"].forEach(function (d) { html += '<div class="dow">' + d + '</div>'; });
+      for (let i = 0; i < startDow; i++) html += "<span></span>";
+      for (let day = 1; day <= daysIn; day++) {
+        const iso = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+        const hit = (DATA.days || []).find(function (d) { return d.date === iso; });
+        if (!hit) { html += "<span></span>"; continue; }
+        let cls = hit.kind;
+        if (iso < DATA.today) cls += " past";
+        if (iso === DATA.today) cls += " today";
+        html += '<span class="' + cls + '">' + day + "</span>";
+      }
+      html += "</div></article>";
+      return html;
+    }
+    const months = [];
+    (DATA.days || []).forEach(function (d) {
+      const key = d.date.slice(0, 7);
+      if (months.indexOf(key) === -1) months.push(key);
+    });
+    document.getElementById("cal").innerHTML = months.map(function (key) {
+      const parts = key.split("-");
+      return monthBlock(Number(parts[0]), Number(parts[1]) - 1);
+    }).join("");
+
+    let teamHtml = '<h2>NTE teams</h2><p class="label">Run rate uses the current ' + DATA.teamCount + ' teams.</p><table><thead><tr><th>Team</th><th>Completed</th><th>In the latest order list</th></tr></thead><tbody>';
+    (DATA.teams || []).forEach(function (t) {
+      teamHtml += "<tr><td>" + esc(t.name) + "<div class='label'>" + esc(t.login) + "</div></td><td>" + n(t.completed) + "</td><td>" + n(t.recent) + "</td></tr>";
+    });
+    teamHtml += "</tbody></table>";
+    if (DATA.extractNte) {
+      teamHtml += '<p class="label">Latest order list ' + DATA.extractFrom + " to " + DATA.extractTo +
+        ": " + n(DATA.extractNte) + " NTE sites. Added to PM Completed this run: " + n(DATA.added) +
+        " (" + n(DATA.addedIn) + " in scope, " + n(DATA.addedOut) + " out of scope). TE rows are not used.</p>";
+    }
+    if ((DATA.dismantled || []).length) {
+      teamHtml += "<p><b>Not in the close target.</b> ";
+      teamHtml += DATA.dismantled.map(function (d) {
+        return esc(d.site) + " (" + esc(d.scope) + ", " + esc(d.remark || "dismantled") + ")";
+      }).join("; ");
+      teamHtml += "</p>";
+    }
+    document.getElementById("teams").innerHTML = teamHtml;
+
+    const pendingCard = document.getElementById("pendingCard");
+    pendingCard.innerHTML =
+      "<h2>Pending sites <span class='label' id='shown'></span></h2>" +
+      '<div class="filters">' +
+      '<button type="button" data-f="all" class="on">All</button>' +
+      '<button type="button" data-f="in">In scope</button>' +
+      '<button type="button" data-f="out">Out of scope</button>' +
+      '<button type="button" data-f="rej">Rejected earlier</button>' +
+      '<button type="button" data-f="access">Access by 15 Jan</button>' +
+      '<input id="q" placeholder="Search site, address or responsible" />' +
+      "</div>" +
+      '<div style="overflow:auto; max-height: 520px"><table><thead><tr><th>Site</th><th>Scope</th><th>Type</th><th>Address</th><th>Responsible</th><th>Note</th></tr></thead><tbody id="rows"></tbody></table></div>';
+
+    let filter = "all";
+    function draw() {
+      const q = (document.getElementById("q").value || "").trim().toLowerCase();
+      const rows = (DATA.pending || []).filter(function (p) {
+        if (filter === "in" && p.scope !== "in") return false;
+        if (filter === "out" && p.scope !== "out") return false;
+        if (filter === "rej" && !(p.note || "").toLowerCase().startsWith("rejected")) return false;
+        if (filter === "access" && !p.access) return false;
+        if (!q) return true;
+        return (p.site + " " + p.address + " " + p.type + " " + (p.owner || "")).toLowerCase().indexOf(q) !== -1;
+      });
+      document.getElementById("shown").textContent = "(" + rows.length + " of " + DATA.pending.length + ", " + DATA.rejectedPending + " rejected earlier)";
+      document.getElementById("rows").innerHTML = rows.map(function (p) {
+        const scope = p.scope === "in" ? "In scope" : "Out of scope";
+        return "<tr><td>" + esc(p.site) + "</td><td>" + esc(scope) + "</td><td>" + esc(p.type) + "</td><td>" + esc(p.address) + "</td><td>" + esc(p.owner || "") + "</td><td class='note'>" + esc(p.note) + "</td></tr>";
+      }).join("");
+    }
+    pendingCard.addEventListener("click", function (e) {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      filter = btn.getAttribute("data-f");
+      pendingCard.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+      draw();
+    });
+    document.getElementById("q").addEventListener("input", draw);
+    draw();
+
+    let foot = "This phone dashboard is rebuilt in the cloud after each midnight TeleOWS report updates the database. The report covers the day that just finished, from 12:00 AM to the next 12:00 AM. Task Type PM, status closed and completed, search _OGK Active and Passive. Only NTE rows are kept. One site is one completion. Sites already completed are skipped.";
+    document.getElementById("foot").textContent = foot;
+    }
+
+    function b64ToBytes(text) {
+      const raw = atob(text);
+      const out = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+    async function decryptPayload(password, packed) {
+      const blob = b64ToBytes(packed.trim());
+      const salt = blob.slice(0, 16);
+      const iv = blob.slice(16, 28);
+      const data = blob.slice(28);
+      const baseKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: salt, iterations: 200000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, data);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+    function readKey() {
+      const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+      return hash.get("k") || localStorage.getItem("scope-dash-key") || "";
+    }
+    async function openDashboard(password) {
+      const packed = await fetch("payload.enc", { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("Dashboard data is not ready yet.");
+        return r.text();
+      });
+      const data = await decryptPayload(password, packed);
+      localStorage.setItem("scope-dash-key", password);
+      document.getElementById("gate").style.display = "none";
+      document.querySelector(".wrap").style.display = "block";
+      renderDashboard(data);
+    }
+    document.getElementById("gateGo").addEventListener("click", function () {
+      const password = document.getElementById("gateKey").value.trim();
+      openDashboard(password).catch(function () {
+        document.getElementById("gateMsg").textContent = "That key did not open the dashboard.";
+      });
+    });
+    const existing = readKey();
+    if (existing) {
+      document.getElementById("gateKey").value = existing;
+      openDashboard(existing).catch(function () {
+        document.getElementById("gate").style.display = "flex";
+      });
+    }
+  </script>
+</body>
+</html>
