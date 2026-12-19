@@ -114,7 +114,7 @@
     <section class="cal" id="cal"></section>
   </div>
   <script>
-    const PAGE_VERSION = "20261219-7";
+    const PAGE_VERSION = "20261219-8";
     function refreshPageIfUpdated() {
       return fetch(location.pathname + "?fresh=" + Date.now(), { cache: "no-store" }).then(function (r) {
         return r.text();
