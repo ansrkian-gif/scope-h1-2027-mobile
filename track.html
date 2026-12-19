@@ -41,6 +41,8 @@
     .asof { color: #e7f6ff; margin: 4px 0 0; font-size: 13px; }
     .tools { display: flex; justify-content: flex-end; margin: 8px 0; }
     button { font: inherit; border: 1px solid #9ec0f5; background: #fff; color: #123a73; border-radius: 999px; padding: 6px 14px; }
+    input { font-size: 16px; max-width: 100%; }
+    html, body { width: 100%; overflow-x: hidden; }
     .kpis, .split { display: grid; gap: 8px; }
     .kpis { grid-template-columns: repeat(4, 1fr); }
     .split { grid-template-columns: 1fr 1fr; margin-top: 8px; }
@@ -109,7 +111,7 @@
     <section class="cal" id="cal"></section>
   </div>
   <script>
-    const PAGE_VERSION = "20261219-4";
+    const PAGE_VERSION = "20261219-5";
     function refreshPageIfUpdated() {
       return fetch(location.pathname + "?fresh=" + Date.now(), { cache: "no-store" }).then(function (r) {
         return r.text();
@@ -249,6 +251,12 @@
       document.getElementById("gate").style.display = "none";
       document.querySelector(".wrap").style.display = "block";
       render(data);
+      fitScreen();
+    }
+    function fitScreen() {
+      const meta = document.querySelector('meta[name="viewport"]');
+      if (meta) meta.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover");
+      window.scrollTo(0, 0);
     }
     document.getElementById("refreshBtn").addEventListener("click", function () {
       const btn = document.getElementById("refreshBtn");
