@@ -91,7 +91,7 @@
 <body>
   <div id="gate" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:linear-gradient(160deg,#123a73,#0e7490 55%,#15803d);color:#fff">
     <div style="font-size:22px;font-weight:700">PM Cycle - H1 - 2027</div>
-    <input id="gateKey" type="password" placeholder="Password" autocomplete="current-password" style="min-width:240px;padding:12px;color:#10233f" />
+    <input id="gateKey" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="Password" autocomplete="current-password" style="min-width:240px;padding:12px;color:#10233f" />
     <button id="gateGo" type="button">Open</button>
     <div id="gateMsg"></div>
   </div>
@@ -109,7 +109,7 @@
     <section class="cal" id="cal"></section>
   </div>
   <script>
-    const PAGE_VERSION = "20261219-3";
+    const PAGE_VERSION = "20261219-4";
     function refreshPageIfUpdated() {
       return fetch(location.pathname + "?fresh=" + Date.now(), { cache: "no-store" }).then(function (r) {
         return r.text();
