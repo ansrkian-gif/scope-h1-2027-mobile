@@ -114,7 +114,7 @@
     <section class="cal" id="cal"></section>
   </div>
   <script>
-    const PAGE_VERSION = "20261219-6";
+    const PAGE_VERSION = "20261219-7";
     function refreshPageIfUpdated() {
       return fetch(location.pathname + "?fresh=" + Date.now(), { cache: "no-store" }).then(function (r) {
         return r.text();
@@ -221,7 +221,7 @@
           let cls = hit.kind;
           if (iso < DATA.today) cls += " past";
           if (iso === DATA.today) cls += " today";
-          const done = iso <= DATA.today && hit.done != null ? "<i>" + n(hit.done) + "</i>" : "";
+          const done = iso <= DATA.today && hit.done != null ? "<i>(" + n(hit.done) + ")</i>" : "";
           html += '<span class="' + cls + '"><b>' + day + "</b>" + done + "</span>";
         }
         return html + "</div></article>";
