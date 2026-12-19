@@ -109,6 +109,29 @@
     <section class="cal" id="cal"></section>
   </div>
   <script>
+    const PAGE_VERSION = "20261219-2";
+    function refreshPageIfUpdated() {
+      return fetch(location.pathname + "?fresh=" + Date.now(), { cache: "no-store" }).then(function (r) {
+        return r.text();
+      }).then(function (html) {
+        const marker = "const PAGE_VERSION = \"";
+        const at = html.indexOf(marker);
+        if (at === -1) return false;
+        const latest = html.slice(at + marker.length, html.indexOf("\"", at + marker.length));
+        if (latest && latest !== PAGE_VERSION) {
+          location.replace(location.pathname + "?v=" + Date.now());
+          return true;
+        }
+        return false;
+      }).catch(function () { return false; });
+    }
+    refreshPageIfUpdated();
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) refreshPageIfUpdated();
+    });
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) refreshPageIfUpdated();
+    });
     function n(x) { return Number(x).toLocaleString("en-GB"); }
     function esc(s) {
       return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
@@ -230,10 +253,13 @@
     document.getElementById("refreshBtn").addEventListener("click", function () {
       const btn = document.getElementById("refreshBtn");
       btn.textContent = "Refreshing";
-      openReport(readKey()).then(function () {
-        btn.textContent = "Refresh";
-      }).catch(function () {
-        btn.textContent = "Retry";
+      refreshPageIfUpdated().then(function (reloading) {
+        if (reloading) return;
+        return openReport(readKey()).then(function () {
+          btn.textContent = "Refresh";
+        }).catch(function () {
+          btn.textContent = "Retry";
+        });
       });
     });
     document.getElementById("gateGo").addEventListener("click", function () {
